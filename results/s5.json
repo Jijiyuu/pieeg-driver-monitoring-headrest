@@ -1,0 +1,160 @@
+{
+ "id": "S5",
+ "title": "Drowsiness model on real driving EEG (Cui 2021 / Cao 2019)",
+ "tag": "REAL-PUBLIC",
+ "quick": false,
+ "runtime_s": 8.9,
+ "checks": [
+  {
+   "name": "prototype absolute index (no baseline), headrest channels",
+   "target": "reported",
+   "result": "AUC 0.72",
+   "pass": null,
+   "note": "between-person differences swamp the state effect"
+  },
+  {
+   "name": "provisional model (shipped before S5), 30 s alert baseline",
+   "target": "reported",
+   "result": "AUC 0.79",
+   "pass": null,
+   "note": ""
+  },
+  {
+   "name": "refitted logistic (3 features), LOSO, headrest channels",
+   "target": "AUC \u2265 0.75",
+   "result": "AUC 0.77, balanced acc 0.71",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "6 features vs 3 features (LOSO)",
+   "target": "reported",
+   "result": "AUC 0.76",
+   "pass": null,
+   "note": ""
+  },
+  {
+   "name": "label-free baseline (no alert labels at all)",
+   "target": "reported",
+   "result": "AUC 0.79",
+   "pass": null,
+   "note": ""
+  },
+  {
+   "name": "per-subject AUC, worst / median subject",
+   "target": "reported",
+   "result": "0.56 / 0.78",
+   "pass": null,
+   "note": ""
+  },
+  {
+   "name": "posterior channels vs headrest channels (LOSO AUC)",
+   "target": "reported",
+   "result": "0.76 vs 0.77",
+   "pass": null,
+   "note": ""
+  },
+  {
+   "name": "model frozen for the pipeline",
+   "target": "headrest/models/drowsiness_cui2021.json",
+   "result": "weights [0.8465, 0.3358, 0.2755], bias -0.4687",
+   "pass": null,
+   "note": ""
+  }
+ ],
+ "data": {
+  "dataset": {
+   "samples": 2022,
+   "subjects": 11,
+   "alert": 1011,
+   "drowsy": 1011,
+   "fs": 128,
+   "window_s": 3
+  },
+  "results": {
+   "headrest (O1 Oz O2)": {
+    "prototype absolute index": 0.71565,
+    "label-free baseline, logistic 3 feat": 0.79112,
+    "30 s alert baseline, provisional model": 0.7894,
+    "30 s alert baseline, index change only": 0.71987,
+    "30 s alert baseline, logistic 3 feat (LOSO)": 0.76749,
+    "30 s alert baseline, logistic 6 feat (LOSO)": 0.7611,
+    "balanced accuracy, logistic 3 feat, p = 0.5": 0.70611,
+    "per-subject AUC (3 feat), min / median": [
+     0.55693,
+     0.77585
+    ],
+    "mean drowsy - alert": {
+     "dlog_di": 0.25062,
+     "theta_z": 1.5532,
+     "alpha_z": 2.03026,
+     "beta_z": 1.16345,
+     "dlog_ta": -0.16291,
+     "rel_alpha_z": 1.54737
+    }
+   },
+   "posterior (+P3 Pz P4 T5 T6)": {
+    "prototype absolute index": 0.69584,
+    "label-free baseline, logistic 3 feat": 0.78352,
+    "30 s alert baseline, provisional model": 0.78374,
+    "30 s alert baseline, index change only": 0.7133,
+    "30 s alert baseline, logistic 3 feat (LOSO)": 0.76113,
+    "30 s alert baseline, logistic 6 feat (LOSO)": 0.76224,
+    "balanced accuracy, logistic 3 feat, p = 0.5": 0.70072,
+    "per-subject AUC (3 feat), min / median": [
+     0.56507,
+     0.76921
+    ],
+    "mean drowsy - alert": {
+     "dlog_di": 0.21183,
+     "theta_z": 1.79132,
+     "alpha_z": 1.39272,
+     "beta_z": 1.26628,
+     "dlog_ta": -0.10987,
+     "rel_alpha_z": 1.50859
+    }
+   },
+   "Oz only": {
+    "prototype absolute index": 0.70855,
+    "label-free baseline, logistic 3 feat": 0.79333,
+    "30 s alert baseline, provisional model": 0.78818,
+    "30 s alert baseline, index change only": 0.71207,
+    "30 s alert baseline, logistic 3 feat (LOSO)": 0.76769,
+    "30 s alert baseline, logistic 6 feat (LOSO)": 0.76337,
+    "balanced accuracy, logistic 3 feat, p = 0.5": 0.70791,
+    "per-subject AUC (3 feat), min / median": [
+     0.5461,
+     0.79206
+    ],
+    "mean drowsy - alert": {
+     "dlog_di": 0.24763,
+     "theta_z": 1.41358,
+     "alpha_z": 1.98011,
+     "beta_z": 1.00018,
+     "dlog_ta": -0.15717,
+     "rel_alpha_z": 1.40008
+    }
+   }
+  },
+  "frozen_model": {
+   "features": [
+    "dlog_di",
+    "theta_z",
+    "alpha_z"
+   ],
+   "weights": [
+    0.8465,
+    0.3358,
+    0.2755
+   ],
+   "bias": -0.4687,
+   "threshold": 0.5,
+   "source": "S5: logistic fitted on Cui 2021 / Cao 2019 driving EEG, O1 Oz O2, 30 s alert baseline, 11 subjects",
+   "metrics": {
+    "loso_auc": 0.767,
+    "loso_balanced_accuracy": 0.706
+   },
+   "caveats": "driving simulator, wet electrodes, 3 s windows, labels from lane-departure reaction time; not yet validated on dry headrest electrodes in a car"
+  }
+ }
+}

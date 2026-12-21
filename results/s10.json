@@ -3,7 +3,7 @@
  "title": "Fit-to-drive check",
  "tag": "SIM",
  "quick": false,
- "runtime_s": 79.8,
+ "runtime_s": 92.1,
  "checks": [
   {
    "name": "rested driver, no history",

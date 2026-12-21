@@ -17,9 +17,9 @@ leaves the vehicle.** Recordings and driver profiles stay in a local folder.
 > **Status, honestly.** This is a research prototype. It is **not a medical
 > device and not a safety-rated system**. The software is tested, but nearly all
 > numbers in [`docs/RESULTS.md`](docs/RESULTS.md) come from a simulator, not from
-> people in cars. The drowsiness thresholds are **provisional**: they were not
-> fitted on real driving EEG, because no public driving dataset could be reached
-> from this build environment. Each result is tagged [SIM], [REAL-PUBLIC],
+> people in cars. The drowsiness model is fitted on public driving EEG (11
+> drivers in a driving simulator, wet electrodes; AUC 0.77 on unseen drivers)
+> but has not been validated on dry headrest electrodes. Each result is tagged [SIM], [REAL-PUBLIC],
 > [BENCH] or [ANALYSIS]. The live BLE mode is implemented and tested against a
 > fake device, but has not run on a real board yet.
 

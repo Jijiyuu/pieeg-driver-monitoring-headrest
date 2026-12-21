@@ -97,6 +97,9 @@ class BaselineRecorder:
         return b
 
 
+DEFAULT_MODEL = Path(__file__).resolve().parent / "models" / "drowsiness_cui2021.json"
+
+
 @dataclass
 class DrowsinessModel:
     features: tuple = ("dlog_di", "theta_z", "alpha_z")
@@ -108,10 +111,13 @@ class DrowsinessModel:
 
     @classmethod
     def from_config(cls, cfg: StateConfig) -> "DrowsinessModel":
-        if cfg.model_path and Path(cfg.model_path).exists():
-            d = json.loads(Path(cfg.model_path).read_text())
+        """model_path "" -> the model fitted on real driving EEG in study S5 (shipped in
+        headrest/models/); "provisional" -> the hand-set weights in StateConfig; else a JSON file."""
+        path = DEFAULT_MODEL if not cfg.model_path else (None if cfg.model_path == "provisional" else Path(cfg.model_path))
+        if path is not None and path.exists():
+            d = json.loads(path.read_text())
             return cls(tuple(d["features"]), tuple(d["weights"]), float(d["bias"]),
-                       float(d.get("threshold", 0.5)), d.get("source", cfg.model_path), d.get("metrics", {}))
+                       float(d.get("threshold", 0.5)), d.get("source", str(path)), d.get("metrics", {}))
         return cls(weights=(cfg.w_log_di, cfg.w_theta_z, cfg.w_alpha_z), bias=cfg.bias)
 
     def featurize(self, ff: FeatureFrame, base: Baseline) -> dict:

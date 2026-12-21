@@ -6,7 +6,7 @@ against its result, and what is still open. Each result carries a tag:
 | Tag | Meaning |
 |---|---|
 | **[SIM]** | measured on the simulator (`headrest/sim/`): synthetic EEG, artefacts, road, BLE link and driver |
-| **[REAL-PUBLIC]** | measured on public recordings (PiEEG's own Octopus dataset) |
+| **[REAL-PUBLIC]** | measured on public recordings (PiEEG's Octopus dataset; Cao 2019 / Cui 2021 driving EEG) |
 | **[ANALYSIS]** | closed-form or numerical analysis of the design (no data) |
 | **[BENCH]** | measured on real boards on a bench. **None yet**: see `BENCH_GUIDE.md` |
 
@@ -32,16 +32,16 @@ brief and are marked unverified in `RESEARCH_NOTE.md`.
 | 1–3 boards, 16–48 ch, time-synced | done | S3: 100 % of samples aligned within 1 sample, drift error ≤ 4.8 ppm [SIM] |
 | Per-pin contact quality, automatic electrode selection | done | tests; contact ROC (S4) **not yet validated** |
 | Fit-to-drive at start-up (baseline, liveness, identity, GO/CAUTION/NO-GO) | done | S10: rested 8/8 GO, unresponsive 8/8 NO-GO; sleep-deprived start only 4/8 flagged [SIM] |
-| Drowsiness, microsleep, attention, fatigue trend with confidence | done | S14: microsleep 6/6, 0 false alarms in 1.2 h, 1.6 s delay [SIM]; drowsiness thresholds **provisional** (S5 not run) |
+| Drowsiness, microsleep, attention, fatigue trend with confidence | done | S5: drowsiness model fitted on real driving EEG from 11 drivers, AUC 0.77 on unseen drivers with headrest channels [REAL-PUBLIC]; S14: microsleep 5/5, 0 false alarms in 1.25 h, 1.8 s delay [SIM] |
 | Robust to vibration (problem 1, target < 10 % index error) | **partly** | S2: 43 % → 13 % on a typical road (NLMS: 33 %). Meets < 10 % only if ≤ 2 % of the artefact is invisible to the IMU [SIM] |
-| Thresholds tuned on real driving EEG (problem 2) | **open** | no public driving dataset reachable from the build environment; S6 confirms the Octopus eyes-closed file shows no alpha rise [REAL-PUBLIC] |
+| Thresholds tuned on real driving EEG (problem 2) | **done, with limits** | S5: fitted on Cao 2019 / Cui 2021 (driving simulator, wet electrodes); balanced accuracy 0.71, worst driver AUC 0.56. S6: the Octopus eyes-closed file shows no alpha rise, so it was not used [REAL-PUBLIC] |
 | Human verification (problem 3, 7.5 % slow-responder failures) | **mostly** | S7: v1 reproduced at 6.9 %; v2 0.4 % typical, 1.25 % slow responders (target 1 %), works from the back of the head [ANALYSIS] |
 | Alert controller: escalation, hysteresis, settling < 10 s, stable | done | S8: Routh-stable for every driver gain and delay tested, severity reached in 7.8–8.8 s, 1 level change in 10 min of noise [ANALYSIS] |
 | CAN-style output | done | `docs/headrest.dbc`, CRC-8 SAE J1850 with data ID, tests |
 | Sensor fusion (camera rPPG) and head-off fallback | done | S11: HR error 0.8–1.4 bpm [SIM]; camera RMSSD is biased high |
 | Driver dashboard; engineer view with raw, spectra, contact map, logs, record/replay | done | `python -m headrest serve` |
 | Everything local, no cloud | done | S12: 0 outbound connections in a 5 min trip with recording [SIM]; loopback-only bind; no network client code (test) |
-| Real time at 250 Hz, decision latency < 1 s | done | S14: 2.5 ms per decision at 48 ch (p99), latency 0.70 s; S2: the whole stack runs at 0.036 × real time |
+| Real time at 250 Hz, decision latency < 1 s | done | S14: 4.1 ms per decision at 48 ch (p99), latency 0.70 s; S2: the whole stack runs at 0.036 × real time |
 | Simulation, replay and live BLE modes | done | live mode tested against a fake device only: **not yet run on real boards** |
 
 Tests: `python -m pytest tests -q`, 53 passed.
@@ -53,7 +53,7 @@ Tests: `python -m pytest tests -q`, 53 passed.
 | Vibration | no correction; index −43 % on the road | multichannel **RLS** canceller on an accelerometer reference (shared inverse correlation, 6 taps × 3 axes, 20 s memory), with error clipping, divergence reset and windup guard; firmware patch puts an IMU sample into every EEG frame (0xA2) |
 | Electrodes | fixed set | per-pin contact score (line pickup, flat, amplitude, rail, spikes, loss) with hysteresis selection, head-on gate, settling guard after re-contact |
 | Boards | one | 1–3 boards with per-board clock model (offset + drift from a lower-envelope fit) and loss accounting |
-| Index | (θ+α)/β vs a 30 s baseline | same index plus θ/α, relative alpha, IAF and the driver's own history; logistic drowsiness model; separate microsleep detector (CUSUM) |
+| Index | (θ+α)/β vs a 30 s baseline | same index plus θ and α z-scores against the driver's own baseline and history; logistic drowsiness model **fitted on real driving EEG** (S5); separate microsleep detector (CUSUM) |
 | Human test | one blink within 1 s | randomised eyes-closed / jaw-clench cues (both visible from the back of the head), 3 s window, truncated SPRT over up to 6 trials |
 | Alerts | thresholds | leaky PI demand + Schmitt thresholds, 2 s raise delay, 5 s dwell, microsleep override, CAN output |
 | Start-up | baseline only | fit-to-drive state machine with self-test, contact, baseline, liveness and history comparison |
@@ -157,14 +157,67 @@ The contact score and selection are covered by unit tests (dead pin, floating
 pin, good pin, hysteresis) and work end to end in every simulated drive (43 of
 48 pins selected, re-contact recovery in 2–4 s). The ROC study was not run.
 
-### S5 Threshold tuning on real driving EEG (problem 2): **not run**
+### S5 Drowsiness model on real driving EEG (problem 2) [REAL-PUBLIC]
 
-Neither SEED-VIG nor Cui et al. 2021 (figshare 14273687) could be downloaded:
-the build environment only reaches package registries. **The drowsiness model
-weights in `config.py` are provisional**, set by hand for the simulator. This
-is the most important open item. The plan in `PLAN.md` stands: posterior
-channels only, leave-one-subject-out logistic model, model JSON loaded through
-`StateConfig.model_path`.
+**Data.** The EEG driver drowsiness dataset of Cui et al. 2021 (figshare
+14273687, MD5 checked), extracted from Cao et al. 2019, "Multi-channel EEG
+recordings during a sustained-attention driving task". It has 2022 samples of
+3 s at 128 Hz from 11 drivers in a lane-keeping simulator, 30 channels,
+labelled alert or drowsy from the reaction time to lane departures, and
+balanced (1011 / 1011). The channel order was checked on the data: O1, O2 and
+Oz carry the most alpha.
+
+**Protocol.** The study uses the same feature code as the pipeline on the
+channels a headrest touches (O1, Oz, O2), validated leave-one-subject-out.
+That means every number is for a driver the model has never seen. The
+deployment-like baseline is 10 alert samples (30 s) of the test driver, like
+the start-up baseline; they are left out of the test, and there are 10 random
+draws per driver.
+
+**Theory.** The index (θ+α)/β should rise with drowsiness, because posterior
+alpha and theta increase (Lal & Craig 2001; Jap et al. 2009). Absolute values
+differ a lot between people, so a per-driver baseline should matter more than
+the choice of features.
+
+| Check | Target | Result (headrest channels) | |
+|---|---|---|---|
+| Effect direction, drowsy minus alert | index rises | index ×1.8 (+0.25 log₁₀); alpha +2.0, theta +1.6, beta +1.2 baseline SD; θ/α −0.16 log₁₀ | as expected, alpha strongest |
+| Prototype: absolute index, no baseline | reported | AUC 0.72 | — |
+| Provisional model shipped before S5, 30 s baseline | reported | AUC 0.77, but probabilities not calibrated | — |
+| **Refitted logistic (index change, θ z, α z), 30 s baseline** | AUC ≥ 0.75 | **AUC 0.77, balanced accuracy 0.71** at p = 0.5 | PASS |
+| 6 features instead of 3 | reported | AUC 0.76 (no gain) | — |
+| Baseline from all of a driver's samples, no labels | reported | AUC 0.79 | — |
+| Worst / median driver | reported | AUC 0.56 / 0.78 | — |
+| Posterior set (+P3 Pz P4 T5 T6) / Oz only | reported | AUC 0.76 / 0.77 | — |
+
+![S5](../results/figures/s5_auc.png)
+
+**Frozen model.** `headrest/models/drowsiness_cui2021.json`:
+p = σ(0.85·Δlog(θ+α)/β + 0.34·θz + 0.28·αz − 0.47). It is the default now; set
+`StateConfig.model_path = "provisional"` for the old weights. In the simulator
+the new model gives no alerts on an alert commute (as before) and 4 chimes on a
+30 min night drive (the provisional model gave none). Correlation with the
+simulated true drowsiness is unchanged (0.31 / 0.55).
+
+**Reading.**
+
+- Three posterior channels carry as much information as eight, which is good
+  news for a headrest.
+- The per-driver baseline is what matters, not more features.
+- The ranking ability (AUC 0.77) is moderate, and one driver in eleven is
+  close to chance. Treat the drowsiness level as a trend signal that grows with
+  time on task, not a per-window verdict. That is why the alert controller
+  integrates over time and why microsleep has its own detector.
+
+**Limits.**
+
+- Simulator driving, wet electrodes, 3 s windows (the pipeline uses 2 s).
+- Labels come from reaction time, not from a sleepiness scale.
+- No microsleep labels, so the microsleep detector stays simulation-tuned.
+- Not yet validated on dry headrest electrodes in a car.
+
+Reproduce: download `dataset.mat` (command in `studies/s05_real_driving.py`),
+then `python -m headrest study 5`.
 
 ### S6 Octopus public eyes-closed recording [REAL-PUBLIC]
 
@@ -240,7 +293,7 @@ microsleep bypasses it.
 
 ### S9 Latency [SIM]: reported in S14 and S2
 
-The processing budget is 2.5 ms per decision at 48 channels (p99), against a
+The processing budget is 4.1 ms per decision at 48 channels (p99), against a
 200 ms hop. The decision latency is 0.70 s (hop 0.2 s + half the 1 s
 microsleep window + processing). The whole stack runs at 0.036 × real time.
 
@@ -297,10 +350,10 @@ sleep-deprived × 2, night drive, alert commute.
 
 | Check | Target | Result | |
 |---|---|---|---|
-| Sensitivity | ≥ 0.75 | 1.00 (6/6) | PASS |
+| Sensitivity | ≥ 0.75 | 1.00 (5/5) | PASS |
 | False alarms | < 2 per hour | 0 in 1.25 h | PASS |
-| Delay after onset (median) | < 3 s | 1.6 s | PASS |
-| Processing per decision (p99, 48 ch) | < 200 ms | 2.5 ms | PASS |
+| Delay after onset (median) | < 3 s | 1.8 s | PASS |
+| Processing per decision (p99, 48 ch) | < 200 ms | 4.1 ms | PASS |
 | Decision latency | < 1 s | 0.70 s | PASS |
 
 On a larger design set (4 seeds × 20 min of forced microsleeps, used to pick
@@ -314,15 +367,18 @@ k = 1, h = 8), the sensitivity was 0.79 at 0–1.5 false alarms per hour.
   link and the camera. All [SIM] numbers depend on these models. The models are
   documented at the top of each `headrest/sim/*.py` file, and every assumption
   is marked there.
-- **Measured on real data:** only S6 (PiEEG's public Octopus files). Protocol
-  decoding follows the PiEEG firmware source.
+- **Measured on real data:** S5 (11 drivers in a driving simulator, wet
+  electrodes) and S6 (PiEEG's public Octopus files). Protocol decoding follows
+  the PiEEG firmware source.
 - **Not measured at all:** anything with a real board, a real headrest or a
   real driver.
 
 ## 5. Open items, in priority order
 
-1. **Real driving EEG for the drowsiness model (S5).** Allow network access to
-   figshare / SEED-VIG, run S5, freeze the weights.
+1. **Validate the S5 model on dry headrest electrodes**, then re-fit it with
+   in-car recordings. SEED-VIG (about 20 drivers, continuous PERCLOS labels) needs a
+   licence request to SJTU; it would allow a regression on a continuous
+   drowsiness level.
 2. **Bench measurement of the vibration transfer and coherence (S2).** This
    decides whether problem 1 is solved (needs ρu ≤ 2 %), or whether per-board
    IMUs, gyroscope axes and per-pin baselines are needed.

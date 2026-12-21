@@ -29,7 +29,7 @@ headrest = "headrest.cli:main"
 include = ["headrest*"]
 
 [tool.setuptools.package-data]
-headrest = ["server/static/*"]
+headrest = ["server/static/*", "models/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

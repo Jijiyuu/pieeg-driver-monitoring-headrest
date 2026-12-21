@@ -74,8 +74,9 @@ class QualityConfig:
 class StateConfig:
     baseline_s: float = 30.0          # prototype: 30 s per-driver baseline
     smooth_tau_s: float = 2.5         # prototype "smoothing lag" (1st-order); 2.5 s meets < 10 s settling (S8)
-    # Drowsiness logistic model on baseline-normalised features (PROVISIONAL
-    # until S5 replaces them with weights fitted on real driving EEG).
+    # Drowsiness logistic model on baseline-normalised features.
+    # "" = the model fitted on real driving EEG in study S5 (headrest/models/drowsiness_cui2021.json);
+    # "provisional" = the hand-set weights below (simulation + literature); or a path to a model JSON.
     model_path: str = ""
     w_log_di: float = 3.0
     w_theta_z: float = 0.35
