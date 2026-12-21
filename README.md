@@ -112,3 +112,10 @@ medical-grade isolated supply. See `docs/BENCH_GUIDE.md`.
 - [`docs/RESEARCH_NOTE.md`](docs/RESEARCH_NOTE.md): PiEEG hardware survey and recommendation
 - [`docs/RESULTS.md`](docs/RESULTS.md): what changed, every study with theory vs result, what is still open
 - [`docs/BENCH_GUIDE.md`](docs/BENCH_GUIDE.md): how to run it on your bench
+
+## License
+
+MIT, see [`LICENSE`](LICENSE). One exception: the context lines inside
+`firmware/octopus16_imu_patch/octopus16_imu.patch` come from PiEEG's
+Octopus_16 firmware, which is published without a license; they are not
+covered by this project's license. Only the added lines are.
