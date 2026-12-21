@@ -1,0 +1,58 @@
+{
+ "id": "S14",
+ "title": "Microsleep detection and latency",
+ "tag": "SIM",
+ "quick": false,
+ "runtime_s": 175.2,
+ "checks": [
+  {
+   "name": "microsleep sensitivity (simulated episodes)",
+   "target": "\u2265 0.75",
+   "result": "1.00 (6/6)",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "false alarms per hour",
+   "target": "< 2",
+   "result": "0.0 (0 in 1.2 h)",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "detection delay after microsleep onset (median)",
+   "target": "< 3 s (alert within 1 s of decision)",
+   "result": "1.6 s",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "processing time per decision, 48 ch (p99)",
+   "target": "< 200 ms (hop)",
+   "result": "2.5 ms",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "decision latency (hop 0.2 s + half of 1 s window + processing)",
+   "target": "< 1 s",
+   "result": "0.70 s",
+   "pass": true,
+   "note": ""
+  }
+ ],
+ "data": {
+  "tp": 6,
+  "fn": 0,
+  "fa": 0,
+  "delays_s": [
+   1.8,
+   1.4,
+   1.9,
+   2.1,
+   1.2,
+   1.3
+  ],
+  "hours": 1.25
+ }
+}

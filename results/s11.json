@@ -1,0 +1,52 @@
+{
+ "id": "S11",
+ "title": "Camera rPPG heart rate and HRV",
+ "tag": "SIM",
+ "quick": false,
+ "runtime_s": 81.3,
+ "checks": [
+  {
+   "name": "HR mean abs error, camera noise 0.02",
+   "target": "< 5 bpm",
+   "result": "0.8 bpm",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "RMSSD camera vs true, noise 0.02",
+   "target": "reported (bias expected)",
+   "result": "57 vs 34 ms",
+   "pass": null,
+   "note": ""
+  },
+  {
+   "name": "HR mean abs error, camera noise 0.04",
+   "target": "< 5 bpm",
+   "result": "0.9 bpm",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "RMSSD camera vs true, noise 0.04",
+   "target": "reported (bias expected)",
+   "result": "117 vs 34 ms",
+   "pass": null,
+   "note": ""
+  },
+  {
+   "name": "HR mean abs error, camera noise 0.08",
+   "target": "< 5 bpm",
+   "result": "1.4 bpm",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "RMSSD camera vs true, noise 0.08",
+   "target": "reported (bias expected)",
+   "result": "168 vs 33 ms",
+   "pass": null,
+   "note": ""
+  }
+ ],
+ "data": {}
+}

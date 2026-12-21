@@ -1,0 +1,45 @@
+{
+ "id": "S10",
+ "title": "Fit-to-drive check",
+ "tag": "SIM",
+ "quick": false,
+ "runtime_s": 79.8,
+ "checks": [
+  {
+   "name": "rested driver, no history",
+   "target": "GO (with 'no history' note)",
+   "result": {
+    "GO": 8
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "driver never responds to cues (liveness)",
+   "target": "NO-GO",
+   "result": {
+    "NO-GO": 8
+   },
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "sleep-deprived start, with 2 rested starts as history",
+   "target": "CAUTION or NO-GO",
+   "result": {
+    "GO": 4,
+    "CAUTION": 4
+   },
+   "pass": false,
+   "note": "same simulated person, different days (noise seeds)"
+  },
+  {
+   "name": "check duration",
+   "target": "30-60 s baseline + liveness",
+   "result": "61 s",
+   "pass": true,
+   "note": ""
+  }
+ ],
+ "data": {}
+}

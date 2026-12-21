@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PiEEG Headrest · engineer</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="topbar">
+  <span class="title">PiEEG Headrest · engineer view</span>
+  <span id="source" class="badge">connecting…</span>
+  <span class="badge">🔒 127.0.0.1 only</span>
+  <span class="spacer"></span>
+  <span id="summary" class="small muted"></span>
+  <button id="theme">◐</button>
+  <a href="/" class="badge">driver view</a>
+</div>
+<div class="controls" id="simctl">
+  <label>Road <select id="road">
+    <option>parked</option><option>idle</option><option>smooth</option><option selected>typical</option><option>rough</option><option>cobble</option>
+  </select></label>
+  <label>Drowsiness <input id="xs" type="range" min="0" max="1" step="0.05" value="0.3"><span id="xv">auto</span></label>
+  <button id="xauto">auto</button>
+  <button data-a="head_lift">Lift head 5 s</button>
+  <button data-a="microsleep">Microsleep 4 s</button>
+  <button data-a="break">Take a break</button>
+  <label>Board <select id="bsel"><option value="0">centre</option><option value="1">left</option><option value="2">right</option></select></label>
+  <button id="boff">contact off</button><button id="bon">contact on</button>
+  <label>Speed <select id="speed"><option>1</option><option>2</option><option>5</option><option>10</option></select>×</label>
+  <span class="spacer"></span>
+  <button id="rec" class="primary">● Record</button>
+  <input id="marker" type="text" placeholder="marker text" size="14"><button id="mark">Mark</button>
+</div>
+
+<div class="eng">
+  <div>
+    <div class="card">
+      <h2>EEG after filtering + motion cancellation (4 s, µV) <span class="muted small" id="scale"></span></h2>
+      <div class="tabs"><button id="zoomout">−</button><button id="zoomin">+</button>
+        <label class="small muted"><input type="checkbox" id="onlysel" checked> selected pins only</label></div>
+      <canvas id="traces"></canvas>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h2>Median spectrum of selected pins (log₁₀ µV²/Hz)</h2>
+      <div id="spec"></div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h2>Headrest accelerometer (m/s², 4 s)</h2>
+      <div id="acc"></div>
+      <div class="legend"><span><i class="line" style="background:var(--series-1)"></i>x</span>
+        <span><i class="line" style="background:var(--series-2)"></i>y</span><span><i class="line" style="background:var(--series-3)"></i>z</span></div>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <h2>Contact map</h2>
+      <div class="tabs"><button id="tmap" class="active">Map</button><button id="ttab">Table</button></div>
+      <div id="mapwrap"><svg id="map" viewBox="-80 -30 160 60" width="100%"></svg>
+        <div class="legend">
+          <span><i style="background:var(--good)"></i>good</span><span><i style="background:var(--warning)"></i>fair</span>
+          <span><i style="background:var(--serious)"></i>poor</span><span><i style="border:2px solid var(--text-secondary)"></i>off (hollow)</span>
+          <span>white ring = selected · hover a pin or use Table</span></div>
+      </div>
+      <div id="tabwrap" hidden style="max-height:320px;overflow:auto"><table id="qtab"></table></div>
+      <div class="tooltip" id="maptip"></div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h2>Decision</h2>
+      <div class="kv" id="dec"></div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h2>Boards and clock sync</h2>
+      <table id="sync"></table>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h2>Events</h2>
+      <div class="log mono" id="log"></div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h2>CAN 0x3A0 DMS_HeadrestState <a class="small" href="/api/dbc">DBC</a></h2>
+      <div class="log mono" id="can" style="height:120px"></div>
+    </div>
+  </div>
+</div>
+<script src="/static/common.js"></script>
+<script src="/static/engineer.js"></script>
+</body>
+</html>

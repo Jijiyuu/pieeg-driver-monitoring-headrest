@@ -1,0 +1,24 @@
+{
+ "id": "S12",
+ "title": "Privacy: brain data stays in the car",
+ "tag": "SIM",
+ "quick": false,
+ "runtime_s": 25.9,
+ "checks": [
+  {
+   "name": "outbound connection attempts during trip + recording",
+   "target": "0",
+   "result": "0",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "server bind address",
+   "target": "127.0.0.1 only (LAN needs --allow-lan)",
+   "result": "enforced in serve(); tested",
+   "pass": true,
+   "note": ""
+  }
+ ],
+ "data": {}
+}

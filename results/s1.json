@@ -1,0 +1,72 @@
+{
+ "id": "S1",
+ "title": "Filter stability and response",
+ "tag": "ANALYSIS",
+ "quick": true,
+ "runtime_s": 0.0,
+ "checks": [
+  {
+   "name": "Routh, analog hp prototype",
+   "target": "0 sign changes",
+   "result": "0 sign changes",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "Routh, analog notch prototype",
+   "target": "0 sign changes",
+   "result": "0 sign changes",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "Routh, analog lp prototype",
+   "target": "0 sign changes",
+   "result": "0 sign changes",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "max digital pole radius, hp",
+   "target": "< 1",
+   "result": "0.98239",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "max digital pole radius, notch",
+   "target": "< 1",
+   "result": "0.97927",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "max digital pole radius, lp",
+   "target": "< 1",
+   "result": "0.76474",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "group delay of the chain at 6 / 10 / 20 Hz",
+   "target": "< 100 ms (decision budget 1 s)",
+   "result": "20 / 16 / 19 ms",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "2 % settling of the chain after a DC step (re-contact)",
+   "target": "< 3 s (settling guard)",
+   "result": "0.79 s",
+   "pass": true,
+   "note": ""
+  }
+ ],
+ "data": {
+  "group_delay_ms": {
+   "6.0": 20.04222,
+   "10.0": 16.46632,
+   "20.0": 18.80018
+  }
+ }
+}

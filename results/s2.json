@@ -1,0 +1,169 @@
+{
+ "id": "S2",
+ "title": "Road vibration vs drowsiness index (motion canceller)",
+ "tag": "SIM",
+ "quick": false,
+ "runtime_s": 122.6,
+ "checks": [
+  {
+   "name": "index drop with no canceller, typical road (calibrated)",
+   "target": "43 % (prototype report)",
+   "result": "43 %",
+   "pass": true,
+   "note": "coupling 9.7 \u00b5V per m/s\u00b2, electrode tilt 15 Hz (assumptions)"
+  },
+  {
+   "name": "index error, no canceller",
+   "target": "reported only",
+   "result": "49 %",
+   "pass": null,
+   "note": ""
+  },
+  {
+   "name": "index error, NLMS (mu 0.05, 16 taps)",
+   "target": "< 10 %",
+   "result": "33.1 %",
+   "pass": false,
+   "note": ""
+  },
+  {
+   "name": "index error, RLS (6 taps, \u03bb 0.9998), \u03c1_u = 5 %",
+   "target": "< 10 %",
+   "result": "15.4 % (worst of 3 seeds)",
+   "pass": false,
+   "note": ""
+  },
+  {
+   "name": "index bias with vibration NOT coupled, NLMS",
+   "target": "< 2 %",
+   "result": "24.8 %",
+   "pass": false,
+   "note": "the filter itself distorts the EEG"
+  },
+  {
+   "name": "index bias with vibration NOT coupled, RLS",
+   "target": "< 2 %",
+   "result": "1.2 %",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "largest incoherent fraction meeting < 10 %",
+   "target": "measured on the bench",
+   "result": "\u03c1_u \u2264 0.02",
+   "pass": null,
+   "note": "theory (1+r\u00b70.43)/(1+r\u00b71.25)"
+  },
+  {
+   "name": "index error on 'smooth' road, RLS",
+   "target": "< 10 %",
+   "result": "3.3 % (none: 14 %)",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "index error on 'typical' road, RLS",
+   "target": "< 10 %",
+   "result": "12.7 % (none: 43 %)",
+   "pass": false,
+   "note": ""
+  },
+  {
+   "name": "index error on 'rough' road, RLS",
+   "target": "< 10 %",
+   "result": "29.8 % (none: 62 %)",
+   "pass": false,
+   "note": ""
+  },
+  {
+   "name": "whole pipeline + simulator, wall time per simulated second (48 ch)",
+   "target": "< 1 (real time)",
+   "result": "0.036",
+   "pass": true,
+   "note": ""
+  }
+ ],
+ "data": {
+  "calibration": {
+   "coupling_uv_per_ms2": [
+    4.0,
+    6.0,
+    8.0,
+    9.7,
+    12.0
+   ],
+   "di_ratio_no_canceller": [
+    0.83559,
+    0.72478,
+    0.6336,
+    0.5685,
+    0.50001
+   ]
+  },
+  "di_ratio": {
+   "none": [
+    0.5685,
+    0.50649,
+    0.56326
+   ],
+   "nlms": [
+    0.69158,
+    0.6695,
+    0.71641
+   ],
+   "rls": [
+    0.87323,
+    0.84615,
+    0.87871
+   ]
+  },
+  "bias_no_coupling": {
+   "nlms": [
+    0.7646,
+    0.75222,
+    0.78422
+   ],
+   "rls": [
+    0.9912,
+    0.98847,
+    0.98824
+   ]
+  },
+  "sensitivity": {
+   "rho_u": [
+    0.0,
+    0.02,
+    0.05,
+    0.1
+   ],
+   "measured": [
+    0.9654,
+    0.91809,
+    0.87323,
+    0.80521
+   ],
+   "theory": [
+    0.99193,
+    0.97636,
+    0.95436,
+    0.92091
+   ],
+   "a_ta": 0.42771,
+   "a_b": 1.24514
+  },
+  "roads": {
+   "smooth": {
+    "none": 0.85632,
+    "rls": 0.96733
+   },
+   "typical": {
+    "none": 0.5685,
+    "rls": 0.87323
+   },
+   "rough": {
+    "none": 0.37629,
+    "rls": 0.7024
+   }
+  }
+ }
+}

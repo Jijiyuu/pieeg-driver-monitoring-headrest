@@ -1,0 +1,27 @@
+{
+ "id": "S6",
+ "title": "Octopus public eyes-closed recording: alpha check",
+ "tag": "REAL-PUBLIC",
+ "quick": false,
+ "runtime_s": 0.7,
+ "checks": [
+  {
+   "name": "alpha power eyes-closed / eyes-open (median over 16 ch)",
+   "target": "> 1.5 expected (Berger effect)",
+   "result": "0.64",
+   "pass": false,
+   "note": "no increase: labels swapped, eyes not closed, or poor contact; a 10 s file per condition"
+  },
+  {
+   "name": "relative alpha closed / open",
+   "target": "> 1.2 expected",
+   "result": "0.79",
+   "pass": false,
+   "note": ""
+  }
+ ],
+ "data": {
+  "alpha_closed_over_open": 0.64348,
+  "rel_alpha_closed_over_open": 0.79209
+ }
+}

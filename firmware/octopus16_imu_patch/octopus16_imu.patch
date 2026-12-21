@@ -1,0 +1,89 @@
+--- a/XIAO_ESP_32_C3.ino	2026-12-20 21:59:01.246502471 +0000
++++ b/XIAO_ESP_32_C3.ino	2026-12-20 21:59:01.264489787 +0000
+@@ -23,6 +23,62 @@
+ #include <SPI.h>
+ #include "ADS131M08.h"
+ #include <NimBLEDevice.h>
++#include <Wire.h>
++
++// ---- PiEEG Headrest IMU patch (UNTESTED ON HARDWARE) --------------------------
++// LSM6DS3 / LSM6DS3TR-C on the XIAO I2C pins D4 (SDA) / D5 (SCL), address 0x6A
++// (SDO/SA0 low) or 0x6B. Read once per ADC DRDY, so the motion reference is
++// sample-synchronous with the EEG. Frame 0xA2 (63 B):
++//   0xA2 | counter | 48 B EEG | ax ay az gx gy gz (int16 big-endian) | 0xC0
++// Scales: +-4 g (0.122 mg/LSB), +-500 dps (17.5 mdps/LSB) -- headrest/protocol.py.
++// If no IMU answers, the board keeps sending the stock 0xA0 frame.
++#define PIN_SDA    D4
++#define PIN_SCL    D5
++uint8_t imuAddr = 0;            // 0 = no IMU found
++uint8_t imuPacket[63];
++uint8_t imuRaw[12];
++
++static bool imuWrite(uint8_t reg, uint8_t val) {
++    Wire.beginTransmission(imuAddr);
++    Wire.write(reg); Wire.write(val);
++    return Wire.endTransmission() == 0;
++}
++
++static bool imuBegin() {
++    Wire.begin(PIN_SDA, PIN_SCL, 400000);
++    const uint8_t cand[2] = {0x6A, 0x6B};
++    for (int k = 0; k < 2; k++) {
++        Wire.beginTransmission(cand[k]);
++        Wire.write(0x0F);                                   // WHO_AM_I
++        if (Wire.endTransmission(false) != 0) continue;
++        if (Wire.requestFrom((int)cand[k], 1) != 1) continue;
++        uint8_t who = Wire.read();
++        if (who == 0x69 || who == 0x6A) { imuAddr = cand[k]; break; }
++    }
++    if (!imuAddr) return false;
++    imuWrite(0x12, 0x44);   // CTRL3_C: BDU=1, IF_INC=1
++    imuWrite(0x10, 0x68);   // CTRL1_XL: 416 Hz, +-4 g
++    imuWrite(0x11, 0x64);   // CTRL2_G : 416 Hz, +-500 dps
++    Serial.printf("IMU found at 0x%02X\n", imuAddr);
++    return true;
++}
++
++// Burst-read OUTX_L_G..OUTZ_H_XL (12 B, little-endian gx gy gz ax ay az) into
++// imuPacket[50..61] as big-endian ax ay az gx gy gz. ~0.4 ms at 400 kHz.
++static bool imuRead() {
++    Wire.beginTransmission(imuAddr);
++    Wire.write(0x22);
++    if (Wire.endTransmission(false) != 0) return false;
++    if (Wire.requestFrom((int)imuAddr, 12) != 12) return false;
++    for (int i = 0; i < 12; i++) imuRaw[i] = Wire.read();
++    const int order[6] = {3, 4, 5, 0, 1, 2};               // ax ay az gx gy gz
++    for (int j = 0; j < 6; j++) {
++        imuPacket[50 + 2 * j] = imuRaw[2 * order[j] + 1]; // high byte
++        imuPacket[51 + 2 * j] = imuRaw[2 * order[j]];     // low byte
++    }
++    return true;
++}
++// -------------------------------------------------------------------------------
+ 
+ #define SERVICE_UUID        "4fafc201-1fb5-459e-8fcc-c5c9c331914b"
+ #define DATA_CHAR_UUID      "beb5483e-36e1-4688-b7f5-ea07361b26a8"
+@@ -124,6 +180,9 @@
+ 
+     customPacket[0] = 0xA0;
+     customPacket[50] = 0xC0;
++    imuPacket[0] = 0xA2;
++    imuPacket[62] = 0xC0;
++    imuBegin();
+ 
+     NimBLEDevice::init("Octopos");
+ 
+@@ -204,7 +263,12 @@
+                 customPacket[26 + i*3 + 2] = v & 0xFF;
+             }
+ 
+-            pDataCharacteristic->notify(customPacket, 51);
++            if (imuAddr && imuRead()) {
++                memcpy(imuPacket + 1, customPacket + 1, 49);   // counter + 48 B EEG
++                pDataCharacteristic->notify(imuPacket, 63);
++            } else {
++                pDataCharacteristic->notify(customPacket, 51);
++            }
+ 
+         } else if (!sampleCounter){
+             needs_adv_restart = true;

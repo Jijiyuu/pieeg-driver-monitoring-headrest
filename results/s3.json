@@ -1,0 +1,38 @@
+{
+ "id": "S3",
+ "title": "Multi-board time sync",
+ "tag": "SIM",
+ "quick": true,
+ "runtime_s": 2.8,
+ "checks": [
+  {
+   "name": "alignment within 1 sample, drift (40.0, -35.0, 10.0) ppm, frame A0",
+   "target": "> 99 % of samples",
+   "result": "100.00 %",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "drift estimate error, drift (40.0, -35.0, 10.0) ppm",
+   "target": "< 15 ppm",
+   "result": "4.8 ppm (loss 0.7 %)",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "alignment within 1 sample, drift (50.0, -50.0, 0.0) ppm, frame A0",
+   "target": "> 99 % of samples",
+   "result": "100.00 %",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "drift estimate error, drift (50.0, -50.0, 0.0) ppm",
+   "target": "< 15 ppm",
+   "result": "3.5 ppm (loss 0.7 %)",
+   "pass": true,
+   "note": ""
+  }
+ ],
+ "data": {}
+}

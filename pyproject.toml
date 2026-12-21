@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pieeg-headrest"
+version = "0.2.0"
+description = "EEG driver monitoring from PiEEG dry-electrode boards in a car headrest (local only, advisory)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+  "numpy>=1.24",
+  "scipy>=1.10",
+]
+
+[project.optional-dependencies]
+live = ["bleak>=0.22"]
+server = ["fastapi>=0.110", "uvicorn>=0.27", "websockets>=12"]
+can = ["python-can>=4.3"]
+studies = ["matplotlib>=3.7", "scikit-learn>=1.3", "pandas>=2.0", "openpyxl>=3.1", "h5py>=3.9"]
+dev = ["pytest>=7", "httpx>=0.27"]
+all = ["pieeg-headrest[live,server,can,studies,dev]"]
+
+[project.scripts]
+headrest = "headrest.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["headrest*"]
+
+[tool.setuptools.package-data]
+headrest = ["server/static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

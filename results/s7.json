@@ -1,0 +1,89 @@
+{
+ "id": "S7",
+ "title": "Human verification v1 vs v2",
+ "tag": "ANALYSIS",
+ "quick": false,
+ "runtime_s": 3.1,
+ "checks": [
+  {
+   "name": "v1 false-reject, ex-Gaussian RT (mu .45, sigma .08, tau .2 s), 1 s window",
+   "target": "reproduce 7.5 %",
+   "result": "6.9 %",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "v1 false-reject, slow responder (tau .5 s)",
+   "target": "reported",
+   "result": "45.8 %",
+   "pass": null,
+   "note": ""
+  },
+  {
+   "name": "v2 false-reject, clench, typical responder (miss 2.0 %/trial)",
+   "target": "< 1 %",
+   "result": "0.11 % (theory 0.04 %, 2.2 trials)",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "v2 false-reject, clench, slow responder (miss 5.8 %/trial)",
+   "target": "< 1 %",
+   "result": "0.70 % (theory 0.38 %, 2.3 trials)",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "v2 false-accept, clench, no response / replay off-cue",
+   "target": "< 1 %",
+   "result": "0.00 % (2.0 trials)",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "v2 false-reject, eyes_closed, typical responder (miss 2.0 %/trial)",
+   "target": "< 1 %",
+   "result": "1.03 % (theory 0.04 %, 3.0 trials)",
+   "pass": false,
+   "note": ""
+  },
+  {
+   "name": "v2 false-reject, eyes_closed, slow responder (miss 5.8 %/trial)",
+   "target": "< 1 %",
+   "result": "2.55 % (theory 0.38 %, 3.2 trials)",
+   "pass": false,
+   "note": ""
+  },
+  {
+   "name": "v2 false-accept, eyes_closed, no response / replay off-cue",
+   "target": "< 1 %",
+   "result": "0.00 % (2.3 trials)",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "v2 false-reject, randomised clench/eyes-closed (as deployed), typical responder",
+   "target": "< 1 %",
+   "result": "0.40 % (2.6 trials)",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "v2 false-reject, randomised clench/eyes-closed (as deployed), slow responder",
+   "target": "< 1 %",
+   "result": "1.25 % (2.7 trials)",
+   "pass": false,
+   "note": ""
+  },
+  {
+   "name": "v2 false-accept, randomised challenges, no response",
+   "target": "< 1 %",
+   "result": "0.00 %",
+   "pass": true,
+   "note": ""
+  }
+ ],
+ "data": {
+  "note": "Per-trial statistic models are calibrated in simulation (DEFAULT_MODELS); re-calibrate on the bench before trusting the rates."
+ }
+}

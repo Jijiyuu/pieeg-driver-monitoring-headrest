@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.venv/
+venv/
+
+# Secrets and local settings
+.env
+.env.*
+*.pem
+*.key
+
+# Local data: recordings and driver profiles contain brain data and stay in the car
+recordings/
+profiles/
+.pieeg-headrest/

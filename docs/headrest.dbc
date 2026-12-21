@@ -1,0 +1,30 @@
+VERSION "1.0"
+
+NS_ :
+
+BS_:
+
+BU_: HEADREST ADAS
+
+BO_ 928 DMS_HeadrestState: 8 HEADREST
+ SG_ State : 0|8@1+ (1,0) [0|7] "" ADAS
+ SG_ AlertLevel : 8|2@1+ (1,0) [0|3] "" ADAS
+ SG_ AdasFlags : 10|3@1+ (1,0) [0|7] "" ADAS
+ SG_ FitToDrive : 13|2@1+ (1,0) [0|3] "" ADAS
+ SG_ EegValid : 15|1@1+ (1,0) [0|1] "" ADAS
+ SG_ Drowsiness : 16|8@1+ (0.004,0) [0|1] "" ADAS
+ SG_ Confidence : 24|8@1+ (0.004,0) [0|1] "" ADAS
+ SG_ Attention : 32|8@1+ (0.004,0) [0|1] "" ADAS
+ SG_ SourceMask : 40|4@1+ (1,0) [0|15] "" ADAS
+ SG_ DriverIdMatch : 44|2@1+ (1,0) [0|3] "" ADAS
+ SG_ RollingCounter : 48|4@1+ (1,0) [0|15] "" ADAS
+ SG_ MicrosleepCount : 52|4@1+ (1,0) [0|15] "" ADAS
+ SG_ Crc8 : 56|8@1+ (1,0) [0|255] "" ADAS
+
+CM_ BO_ 928 "Advisory EEG driver state from the PiEEG headrest. Not safety-rated. Values 255 in Drowsiness/Confidence/Attention = not available. CRC-8 SAE J1850 over bytes 0-6 plus data ID 0xA0.";
+CM_ SG_ 928 AdasFlags "bit0 assist_increase, bit1 attention_critical (microsleep), bit2 driver_unobservable";
+VAL_ 928 State 0 "init_baseline" 1 "alert" 2 "mild" 3 "drowsy" 4 "microsleep" 5 "no_contact" 6 "uncertain" 7 "fault" ;
+VAL_ 928 AlertLevel 0 "none" 1 "chime" 2 "seat_vibration" 3 "take_a_break" ;
+VAL_ 928 FitToDrive 0 "unknown" 1 "go" 2 "caution" 3 "no_go" ;
+VAL_ 928 DriverIdMatch 0 "unknown" 1 "match" 2 "mismatch" ;
+

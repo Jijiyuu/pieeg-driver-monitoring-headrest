@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PiEEG Headrest</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="topbar">
+  <span class="title">PiEEG Headrest</span>
+  <span id="source" class="badge">connecting…</span>
+  <span class="badge" title="Processing runs on this computer only. No data is sent anywhere.">🔒 local only</span>
+  <span class="spacer"></span>
+  <span id="contact" class="status s-none"><span class="dot"></span><span>contact</span></span>
+  <span id="sources" class="badge">EEG</span>
+  <button id="sound">🔈 Enable sound</button>
+  <button id="theme" title="Light / dark">◐</button>
+  <a href="/engineer" class="badge">engineer view</a>
+</div>
+
+<div class="driver">
+  <!-- left: fit-to-drive or live state -->
+  <div class="card" id="fitcard">
+    <h2>Fit-to-drive check</h2>
+    <div class="steps" id="steps"></div>
+    <div class="prompt" id="prompt">Checking the headrest</div>
+    <div class="progress"><div id="progress"></div></div>
+    <p class="muted small" id="fitnote">The check takes about a minute: contact, a 30-second baseline, then two short responses
+      (close your eyes, or clench your teeth, when asked).</p>
+  </div>
+
+  <div class="card" id="statecard" hidden>
+    <h2>Driver state</h2>
+    <div class="hero"><span class="icon" id="stateicon">…</span><span id="state">—</span></div>
+    <div class="hero-sub" id="statesub"></div>
+    <div class="levels" id="levels">
+      <div class="level l0">No alert</div><div class="level l1">Chime</div>
+      <div class="level l2">Seat vibration</div><div class="level l3">Take a break</div>
+    </div>
+    <div class="meter">
+      <div class="row"><span>Drowsiness</span><b id="pv">–</b></div>
+      <div class="track" id="ptrack"><div class="fill" id="pfill"></div></div>
+    </div>
+    <div class="meter">
+      <div class="row"><span>Attention / engagement</span><b id="av">–</b></div>
+      <div class="track"><div class="fill" id="afill"></div></div>
+    </div>
+    <div class="meter">
+      <div class="row"><span>Confidence</span><b id="cv">–</b></div>
+      <div class="track"><div class="fill" id="cfill"></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Fit-to-drive result</h2>
+    <div class="verdict" id="verdict"><span class="status s-none"><span class="dot"></span><span>pending</span></span></div>
+    <ul class="reasons" id="reasons"></ul>
+    <div class="kv" style="margin-top:12px">
+      <span class="k">Liveness</span><span id="liveness">–</span>
+      <span class="k">Driver profile</span><span id="identity">–</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Fatigue trend (last 10 min)</h2>
+    <div id="trend"></div>
+    <div class="kv" style="margin-top:8px">
+      <span class="k">Trend</span><span id="slope">–</span>
+      <span class="k">Time to "drowsy" at this rate</span><span id="mtt">–</span>
+      <span class="k">Microsleeps this trip</span><span id="mscount">0</span>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="big">☕ Take a break</div>
+  <p style="font-size:22px">Signs of sleepiness keep coming back. Stop at the next safe place.</p>
+  <button id="dismiss">I will stop soon</button>
+</div>
+
+<div class="footer">
+  Advisory driver-state information from EEG. Not a medical device, not safety-certified.
+  If you feel tired, stop - whatever this screen says.
+</div>
+<script src="/static/common.js"></script>
+<script src="/static/driver.js"></script>
+</body>
+</html>
